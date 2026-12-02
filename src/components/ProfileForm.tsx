@@ -12,7 +12,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { COMMON_LANGUAGES, LANGUAGES, MIC_OPTIONS, PLATFORMS, PLAY_STYLES, REGIONS } from "@/lib/options";
-import { saveProfile, uploadAvatar, type ProfileFormValues } from "@/lib/queries";
+import {
+  myContactsQuery,
+  myProfileQuery,
+  saveProfile,
+  uploadAvatar,
+  type ProfileFormValues,
+} from "@/lib/queries";
 
 const stepSchemas = [
   z.object({
@@ -63,7 +69,7 @@ function LanguagePicker({ value, onToggle }: { value: string[]; onToggle: (lang:
         value={search}
         onChange={(e) => setSearch(e.target.value)}
       />
-      <div className="flex max-h-56 flex-wrap gap-2 overflow-y-auto">
+      <div className="flex max-h-56 flex-wrap gap-2 overflow-y-auto p-1">
         {shown.map((lang) => (
           <Chip key={lang} selected={value.includes(lang)} onClick={() => onToggle(lang)}>
             {lang}
@@ -101,9 +107,10 @@ export function ProfileForm({
   const save = useMutation({
     mutationFn: () => saveProfile(userId, v),
     onSuccess: async () => {
+      // Refetch now: the onboarding gate reads this cached profile on the next navigation.
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["profile", userId] }),
-        queryClient.invalidateQueries({ queryKey: ["contacts", userId] }),
+        queryClient.fetchQuery({ ...myProfileQuery(userId), staleTime: 0 }),
+        queryClient.fetchQuery({ ...myContactsQuery(userId), staleTime: 0 }),
       ]);
       onSaved();
     },
