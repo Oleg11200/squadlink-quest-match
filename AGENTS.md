@@ -28,3 +28,13 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## TeamFinder rules
+- Signed-in pages live under `src/routes/_authenticated/`; tabbed pages (with the bottom nav) under `_authenticated/_app/`, which also redirects players without a profile to `/onboarding`. Why: one gate for sign-in, one for onboarding.
+- Data is read and written from the browser with the Supabase client plus React Query (`src/lib/queries.ts`); access is enforced by RLS, not by server functions. Why: every table is per-user and RLS-scoped.
+- Matches are created only by the `handle_swipe` database trigger; clients never insert into `matches`. Why: a mutual Team Up must not be forgeable.
+- Contact IDs (Discord/Steam/game ID) live in `profile_contacts`, readable only by the owner and matched players; never add them to `profiles`. Why: profiles are visible to every signed-in player.
+- The `avatars` bucket is private (public buckets are blocked in this workspace); `profiles.avatar_url` stores the storage path and `PlayerAvatar` resolves a signed URL. Why: a raw path is not a loadable URL.
+- Design tokens only (`src/styles.css`): neon cyan `primary`, `neon-pink`, `neon-lime`, utilities `bg-neon`, `text-neon`, `bg-arena`. The app is dark-only. Why: consistent neon look.
+- PWA is manifest-only (`public/manifest.webmanifest` + icons); no service worker unless offline use is requested. Why: service workers break previews.
+- Live updates go through `useTableInserts` (`src/hooks/use-table-inserts.ts`). Why: one place owns channel naming and cleanup.
