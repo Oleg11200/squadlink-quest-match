@@ -212,3 +212,155 @@ export async function uploadAvatar(userId: string, file: File): Promise<string> 
   if (error) throw error;
   return path;
 }
+
+export type ClipItem = {
+  id: string;
+  user_id: string;
+  title: string;
+  game_tag: string | null;
+  video_url: string;
+  likes_count: number;
+  created_at: string;
+  author?: Profile | null;
+};
+
+export type StreamItem = {
+  id: string;
+  user_id: string;
+  title: string;
+  game_tag: string | null;
+  room_name: string;
+  is_live: boolean;
+  viewers_count: number;
+  started_at: string;
+  author?: Profile | null;
+};
+
+export type GamingNewsItem = {
+  id: string;
+  title: string;
+  summary: string;
+  category: string;
+  game_title: string;
+  cover_url: string | null;
+  source_url: string | null;
+  published_at: string;
+};
+
+export const clipsQuery = () =>
+  queryOptions({
+    queryKey: ["clips"],
+    queryFn: async (): Promise<ClipItem[]> => {
+      const { data: clips, error } = await (supabase as any)
+        .from("clips")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(50);
+      if (error) throw error;
+      if (!clips || clips.length === 0) return [];
+
+      const userIds = Array.from(new Set(clips.map((c: any) => c.user_id))) as string[];
+      const { data: profiles } = await supabase.from("profiles").select("*").in("id", userIds);
+      const profileMap = new Map((profiles ?? []).map((p) => [p.id, p]));
+
+      return clips.map((c: any) => ({
+        ...c,
+        author: profileMap.get(c.user_id) ?? null,
+      }));
+    },
+  });
+
+export async function uploadClip(
+  userId: string,
+  file: File,
+  title: string,
+  gameTag: string,
+): Promise<void> {
+  const ext = (file.name.split(".").pop() ?? "mp4").toLowerCase().replace(/[^a-z0-9]/g, "") || "mp4";
+  const path = `${userId}/${Date.now()}.${ext}`;
+
+  const { error: uploadError } = await supabase.storage
+    .from("clips")
+    .upload(path, file, { contentType: file.type, cacheControl: "3600" });
+  if (uploadError) throw uploadError;
+
+  const { data: publicData } = supabase.storage.from("clips").getPublicUrl(path);
+
+  const { error: dbError } = await (supabase as any).from("clips").insert({
+    user_id: userId,
+    title: title.trim(),
+    game_tag: gameTag.trim() || null,
+    video_url: publicData.publicUrl,
+  });
+  if (dbError) throw dbError;
+}
+
+export const activeStreamsQuery = () =>
+  queryOptions({
+    queryKey: ["active-streams"],
+    refetchInterval: 15000,
+    queryFn: async (): Promise<StreamItem[]> => {
+      const { data: streams, error } = await (supabase as any)
+        .from("streams")
+        .select("*")
+        .eq("is_live", true)
+        .order("started_at", { ascending: false });
+      if (error) throw error;
+      if (!streams || streams.length === 0) return [];
+
+      const userIds = Array.from(new Set(streams.map((s: any) => s.user_id))) as string[];
+      const { data: profiles } = await supabase.from("profiles").select("*").in("id", userIds);
+      const profileMap = new Map((profiles ?? []).map((p) => [p.id, p]));
+
+      return streams.map((s: any) => ({
+        ...s,
+        author: profileMap.get(s.user_id) ?? null,
+      }));
+    },
+  });
+
+export async function startStream(userId: string, title: string, gameTag: string): Promise<StreamItem> {
+  // Завершаем старые зависшие эфиры пользователя, если были
+  await (supabase as any)
+    .from("streams")
+    .update({ is_live: false, ended_at: new Date().toISOString() })
+    .eq("user_id", userId)
+    .eq("is_live", true);
+
+  const roomName = `squadlink_${userId.slice(0, 8)}_${Date.now()}`;
+  const { data, error } = await (supabase as any)
+    .from("streams")
+    .insert({
+      user_id: userId,
+      title: title.trim() || "Игровой эфир",
+      game_tag: gameTag.trim() || null,
+      room_name: roomName,
+      is_live: true,
+    })
+    .select()
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function stopStream(streamId: string): Promise<void> {
+  const { error } = await (supabase as any)
+    .from("streams")
+    .update({ is_live: false, ended_at: new Date().toISOString() })
+    .eq("id", streamId);
+  if (error) throw error;
+}
+
+export const gamingNewsQuery = () =>
+  queryOptions({
+    queryKey: ["gaming-news"],
+    queryFn: async (): Promise<GamingNewsItem[]> => {
+      const { data, error } = await (supabase as any)
+        .from("gaming_news")
+        .select("*")
+        .order("published_at", { ascending: false })
+        .limit(30);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
