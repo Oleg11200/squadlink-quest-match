@@ -1,33 +1,11 @@
 /*
  * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
- * - Keep every @import in this top block, above @theme and the rest of the file. Install an
- *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
- *   build resolves @import from the filesystem. Load those with a <link> in the head() of
- *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
  */
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
-
-/*
- * Design system definition.
- *
- * The design lives in this file: oklch color tokens on the shadcn variables
- * (--background, --foreground, --primary, --secondary, --muted, --accent, ...) plus
- * new tokens as needed, font tokens, and custom styles and animations.
- *
- * The @theme inline block maps CSS custom properties to Tailwind utility
- * classes (e.g. --color-primary -> bg-primary, text-primary).
- *
- * The :root and .dark blocks define the actual color values using oklch.
- * All colors MUST use oklch format.
- *
- * To add a new semantic color:
- * 1. Add the variable to :root (light value) and .dark (dark value)
- * 2. Register it in @theme inline as --color-<name>: var(--<name>)
- */
 
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
@@ -72,94 +50,62 @@
   --color-sidebar-ring: var(--sidebar-ring);
   --color-neon-pink: var(--neon-pink);
   --color-neon-lime: var(--neon-lime);
+  --color-neon-purple: var(--neon-purple);
   --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Chakra Petch", ui-sans-serif, system-ui, sans-serif;
   --shadow-glow: var(--glow);
   --shadow-glow-pink: var(--glow-pink);
 }
 
-:root {
-  color-scheme: dark;
-  --radius: 0.875rem;
-  --background: oklch(0.145 0.03 285);
-  --foreground: oklch(0.97 0.01 280);
-  --card: oklch(0.195 0.038 285);
-  --card-foreground: oklch(0.97 0.01 280);
-  --popover: oklch(0.195 0.038 285);
-  --popover-foreground: oklch(0.97 0.01 280);
-  --primary: oklch(0.86 0.16 195);
-  --primary-foreground: oklch(0.16 0.04 250);
-  --secondary: oklch(0.26 0.045 285);
-  --secondary-foreground: oklch(0.97 0.01 280);
-  --muted: oklch(0.24 0.035 285);
-  --muted-foreground: oklch(0.72 0.035 285);
-  --accent: oklch(0.28 0.06 290);
-  --accent-foreground: oklch(0.97 0.01 280);
-  --destructive: oklch(0.66 0.23 22);
-  --destructive-foreground: oklch(0.98 0.005 280);
-  --border: oklch(1 0 0 / 11%);
-  --input: oklch(1 0 0 / 16%);
-  --ring: oklch(0.86 0.16 195);
-  --neon-pink: oklch(0.7 0.27 345);
-  --neon-lime: oklch(0.89 0.21 135);
-  --gradient-neon: linear-gradient(135deg, var(--primary), var(--neon-pink));
-  --glow: 0 0 24px -4px color-mix(in oklab, var(--primary) 55%, transparent);
-  --glow-pink: 0 0 28px -4px color-mix(in oklab, var(--neon-pink) 60%, transparent);
-  --chart-1: oklch(0.86 0.16 195);
-  --chart-2: oklch(0.7 0.27 345);
-  --chart-3: oklch(0.89 0.21 135);
-  --chart-4: oklch(0.75 0.18 300);
-  --chart-5: oklch(0.82 0.17 80);
-  --sidebar: oklch(0.195 0.038 285);
-  --sidebar-foreground: oklch(0.97 0.01 280);
-  --sidebar-primary: oklch(0.86 0.16 195);
-  --sidebar-primary-foreground: oklch(0.16 0.04 250);
-  --sidebar-accent: oklch(0.28 0.06 290);
-  --sidebar-accent-foreground: oklch(0.97 0.01 280);
-  --sidebar-border: oklch(1 0 0 / 11%);
-  --sidebar-ring: oklch(0.86 0.16 195);
-}
-
+:root,
 .dark {
   color-scheme: dark;
-  --radius: 0.875rem;
-  --background: oklch(0.145 0.03 285);
-  --foreground: oklch(0.97 0.01 280);
-  --card: oklch(0.195 0.038 285);
-  --card-foreground: oklch(0.97 0.01 280);
-  --popover: oklch(0.195 0.038 285);
-  --popover-foreground: oklch(0.97 0.01 280);
-  --primary: oklch(0.86 0.16 195);
-  --primary-foreground: oklch(0.16 0.04 250);
-  --secondary: oklch(0.26 0.045 285);
-  --secondary-foreground: oklch(0.97 0.01 280);
-  --muted: oklch(0.24 0.035 285);
-  --muted-foreground: oklch(0.72 0.035 285);
-  --accent: oklch(0.28 0.06 290);
-  --accent-foreground: oklch(0.97 0.01 280);
-  --destructive: oklch(0.66 0.23 22);
+  --radius: 0.75rem;
+  /* Глубокий обсидиановый фон для максимального контраста неона */
+  --background: oklch(0.105 0.025 280);
+  --foreground: oklch(0.98 0.005 280);
+  /* Полупрозрачные темные панели */
+  --card: oklch(0.145 0.032 282);
+  --card-foreground: oklch(0.98 0.005 280);
+  --popover: oklch(0.135 0.03 282);
+  --popover-foreground: oklch(0.98 0.005 280);
+  /* Электрический циан */
+  --primary: oklch(0.85 0.17 195);
+  --primary-foreground: oklch(0.12 0.03 240);
+  /* Вторичные блоки */
+  --secondary: oklch(0.20 0.04 282);
+  --secondary-foreground: oklch(0.95 0.01 280);
+  --muted: oklch(0.18 0.03 282);
+  --muted-foreground: oklch(0.68 0.03 280);
+  --accent: oklch(0.23 0.055 288);
+  --accent-foreground: oklch(0.98 0.005 280);
+  /* Ошибки и LIVE-статус */
+  --destructive: oklch(0.64 0.25 22);
   --destructive-foreground: oklch(0.98 0.005 280);
-  --border: oklch(1 0 0 / 11%);
-  --input: oklch(1 0 0 / 16%);
-  --ring: oklch(0.86 0.16 195);
-  --neon-pink: oklch(0.7 0.27 345);
-  --neon-lime: oklch(0.89 0.21 135);
-  --gradient-neon: linear-gradient(135deg, var(--primary), var(--neon-pink));
-  --glow: 0 0 24px -4px color-mix(in oklab, var(--primary) 55%, transparent);
-  --glow-pink: 0 0 28px -4px color-mix(in oklab, var(--neon-pink) 60%, transparent);
-  --chart-1: oklch(0.86 0.16 195);
-  --chart-2: oklch(0.7 0.27 345);
-  --chart-3: oklch(0.89 0.21 135);
-  --chart-4: oklch(0.75 0.18 300);
+  /* Тонкие неоновые контуры */
+  --border: oklch(0.85 0.17 195 / 14%);
+  --input: oklch(1 0 0 / 12%);
+  --ring: oklch(0.85 0.17 195);
+  /* Акцентные неоны */
+  --neon-pink: oklch(0.68 0.28 345);
+  --neon-lime: oklch(0.88 0.22 135);
+  --neon-purple: oklch(0.65 0.26 300);
+  --gradient-neon: linear-gradient(135deg, var(--primary) 0%, var(--neon-purple) 50%, var(--neon-pink) 100%);
+  --glow: 0 0 24px -4px color-mix(in oklab, var(--primary) 50%, transparent);
+  --glow-pink: 0 0 28px -4px color-mix(in oklab, var(--neon-pink) 55%, transparent);
+  --chart-1: oklch(0.85 0.17 195);
+  --chart-2: oklch(0.68 0.28 345);
+  --chart-3: oklch(0.88 0.22 135);
+  --chart-4: oklch(0.65 0.26 300);
   --chart-5: oklch(0.82 0.17 80);
-  --sidebar: oklch(0.195 0.038 285);
-  --sidebar-foreground: oklch(0.97 0.01 280);
-  --sidebar-primary: oklch(0.86 0.16 195);
-  --sidebar-primary-foreground: oklch(0.16 0.04 250);
-  --sidebar-accent: oklch(0.28 0.06 290);
-  --sidebar-accent-foreground: oklch(0.97 0.01 280);
-  --sidebar-border: oklch(1 0 0 / 11%);
-  --sidebar-ring: oklch(0.86 0.16 195);
+  --sidebar: oklch(0.13 0.03 282);
+  --sidebar-foreground: oklch(0.98 0.005 280);
+  --sidebar-primary: oklch(0.85 0.17 195);
+  --sidebar-primary-foreground: oklch(0.12 0.03 240);
+  --sidebar-accent: oklch(0.23 0.055 288);
+  --sidebar-accent-foreground: oklch(0.98 0.005 280);
+  --sidebar-border: oklch(0.85 0.17 195 / 14%);
+  --sidebar-ring: oklch(0.85 0.17 195);
 }
 
 @layer base {
@@ -172,16 +118,19 @@
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;
   }
 
   h1,
   h2,
   h3 {
     font-family: var(--font-display);
-    letter-spacing: 0.01em;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
   }
 }
 
+/* Неоновые градиенты */
 @utility bg-neon {
   background-image: var(--gradient-neon);
 }
@@ -192,13 +141,53 @@
   color: transparent;
 }
 
+/* Матовое кибер-стекло (для навигации, модалок и оверлеев поверх видео) */
+@utility cyber-glass {
+  background-color: color-mix(in oklab, var(--card) 72%, transparent);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid color-mix(in oklab, var(--primary) 22%, transparent);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Интерактивная кибер-карточка */
+@utility cyber-card {
+  background: linear-gradient(
+    165deg,
+    color-mix(in oklab, var(--card) 92%, var(--primary) 8%) 0%,
+    var(--card) 100%
+  );
+  border: 1px solid color-mix(in oklab, var(--primary) 18%, transparent);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+
+  &:hover {
+    border-color: color-mix(in oklab, var(--primary) 45%, transparent);
+    box-shadow: var(--glow);
+  }
+}
+
+/* Фирменный скошенный угол в стиле кибер��анк-HUD */
+@utility cyber-cut {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 14px) 0,
+    100% 14px,
+    100% 100%,
+    14px 100%,
+    0 calc(100% - 14px)
+  );
+}
+
+/* Фоновая сетка арены с неоновым свечением */
 @utility bg-arena {
+  background-color: var(--background);
   background-image:
-    radial-gradient(60% 40% at 15% 0%, color-mix(in oklab, var(--primary) 18%, transparent), transparent),
-    radial-gradient(50% 35% at 100% 10%, color-mix(in oklab, var(--neon-pink) 16%, transparent), transparent),
-    linear-gradient(color-mix(in oklab, var(--foreground) 4%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in oklab, var(--foreground) 4%, transparent) 1px, transparent 1px);
-  background-size: auto, auto, 32px 32px, 32px 32px;
+    radial-gradient(65% 45% at 10% -5%, color-mix(in oklab, var(--primary) 20%, transparent), transparent),
+    radial-gradient(55% 40% at 95% 5%, color-mix(in oklab, var(--neon-pink) 18%, transparent), transparent),
+    linear-gradient(color-mix(in oklab, var(--primary) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--primary) 5%, transparent) 1px, transparent 1px);
+  background-size: auto, auto, 36px 36px, 36px 36px;
 }
 
 @utility pb-safe {
@@ -226,6 +215,19 @@
   }
 }
 
+@keyframes live-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--neon-pink) 70%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 8px color-mix(in oklab, var(--neon-pink) 0%, transparent);
+  }
+}
+
 @utility animate-squad-pop {
   animation: squad-pop 0.5s ease-out both;
+}
+
+@utility animate-live-pulse {
+  animation: live-pulse 2s infinite;
 }
